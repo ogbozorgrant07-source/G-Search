@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>G-Search v2.0</title>
+
+<style>
+  :root {
+    --bg: #000;
+    --text: #00ff88;
+    --card: rgba(0, 255, 136, 0.06);
+    --border: rgba(0, 255, 136, 0.35);
+    --muted: rgba(0, 255, 136, 0.7);
+    --white: #fff;
+    --shadow: rgba(0, 255, 136, 0.15);
+  }
+
+  body.light {
+    --bg: #f8f8f8;
+    --text: #111;
+    --card: rgba(0, 0, 0, 0.04);
+    --border: rgba(0, 0, 0, 0.2);
+    --muted: rgba(0, 0, 0, 0.6);
+    --white: #111;
+    --shadow: rgba(0, 0, 0, 0.1);
+  }
+
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    transition: 0.3s;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: auto;
+    padding: 40px 20px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  h1 {
+    font-size: 50px;
+    margin: 20px 0 5px;
+    font-family: "Courier New", monospace;
+  }
+
+  h1 span {
+    color: var(--white);
+  }
+
+  .tagline {
+    color: var(--muted);
+    margin-bottom: 30px;
+    font-size: 14px;
+  }
+
+  .mode-btn {
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+  }
+
+  .search-area {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  input {
+    flex: 1;
+    padding: 14px;
+    font-size: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    outline: none;
+    background: rgba(0,0,0,0.85);
+    color: var(--text);
+    transition: 0.3s;
+  }
+
+  body.light input {
+    background: white;
+    color: black;
+  }
+
+  button {
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    background: #00ff88;
+    color: black;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    transform: scale(1.04);
+  }
+
+  .mic-btn {
+    background: rgba(0,255,136,0.15);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .mic-btn.listening {
+    background: red;
+    color: white;
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 4px solid rgba(0,255,136,0.2);
+    border-top: 4px solid #00ff88;
+    animation: spin 1s linear infinite;
+    margin: 30px auto;
+    display: none;
+  }
+
+  body.light .spinner {
+    border: 4px solid rgba(0,0,0,0.1);
+    border-top: 4px solid black;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .results {
+    margin-top: 30px;
+  }
+
+  .result-card {
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    margin-bottom: 15px;
+    box-shadow: 0 0 15px var(--shadow);
+    transition: 0.3s;
+  }
+
+  .result-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .result-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  body.light .result-title {
+    color: black;
+  }
+
+  .result-snippet {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .result-link {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
+    text-decoration: none;
+    color: #00ff88;
+    font-weight: bold;
+  }
+
+  body.light .result-link {
+    color: black;
+  }
+
+  .ai-box {
+    margin-top: 25px;
+    padding: 18px;
+    border-radius: 18px;
+    border: 1px solid var(--border);
+    background: rgba(0,0,0,0.5);
+    display: none;
+  }
+
+  body.light .ai-box {
+    background: rgba(255,255,255,0.9);
+  }
+
+  .ai-title {
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+
+  body.light .ai-title {
+    color: black;
+  }
+
+  .ai-text {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .footer {
+    margin-top: 50px;
+    text-align: center;
+    font-size: 12px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="topbar">
+      <div style="opacity:0.7;font-size:13px;">⚡ G-Search v2.0</div>
+      <button class="mode-btn" id="modeBtn">🌙 Dark Mode</button>
+    </div>
+
+    <h1>G<span>-</span>Search</h1>
+    <div class="tagline">Search smarter. Get real results instantly.</div>
+
+    <div class="search-area">
+      <input type="text" id="searchBox" placeholder="Search anything..." />
+      <button onclick="searchNow()">Search</button>
+      <button class="mic-btn" id="micBtn">🎤</button>
+    </div>
+
+    <div class="spinner" id="spinner"></div>
+
+    <div class="ai-box" id="aiBox">
+      <div class="ai-title">🤖 Quick AI Answer</div>
+      <div class="ai-text" id="aiText"></div>
+    </div>
+
+    <div class="results" id="results"></div>
+
+    <div class="footer">Built by <b>Grant.dev</b> ⚡</div>
+  </div>
+
+<script>
+  const searchBox = document.getElementById("searchBox");
+  const spinner = document.getElementById("spinner");
+  const resultsDiv = document.getElementById("results");
+  const aiBox = document.getElementById("aiBox");
+  const aiText = document.getElementById("aiText");
+  const micBtn = document.getElementById("micBtn");
+  const modeBtn = document.getElementById("modeBtn");
+
+  // Fake AI Answer
+  function showAIAnswer(query) {
+    aiBox.style.display = "block";
+
+    const responses = [
+      `Quick summary: "${query}" is a topic with many useful sources online.`,
+      `"${query}" is trending right now. Try checking Wikipedia + trusted blogs.`,
+      `Most people searching "${query}" want definitions, examples, and guides.`,
+      `If you're searching "${query}", you should check related topics too.`,
+      `"${query}" has a lot of information online. Always verify sources.`
+    ];
+
+    aiText.innerText = responses[Math.floor(Math.random() * responses.length)];
+  }
+
+  async function searchNow() {
+    const query = searchBox.value.trim();
+
+    if (!query) {
+      alert("Type something first 😭");
+      return;
+    }
+
+    resultsDiv.innerHTML = "";
+    spinner.style.display = "block";
+
+    showAIAnswer(query);
+
+    try {
+      const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`;
+
+      const response = await fetch(url);
+      const data = await response.json();
+
+      spinner.style.display = "none";
+
+      if (!data.query.search.length) {
+        resultsDiv.innerHTML = "<p style='color:gray;'>No results found 😭</p>";
+        return;
+      }
+
+      data.query.search.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "result-card";
+
+        card.innerHTML = `
+          <div class="result-title">${item.title}</div>
+          <div class="result-snippet">${item.snippet}...</div>
+          <a class="result-link" target="_blank"
+            href="https://en.wikipedia.org/wiki/${encodeURIComponent(item.title)}">
+            Open Result →
+          </a>
+        `;
+
+        resultsDiv.appendChild(card);
+      });
+
+    } catch (err) {
+      spinner.style.display = "none";
+      resultsDiv.innerHTML = "<p style='color:red;'>Error loading results 😭</p>";
+    }
+  }
+
+  searchBox.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") searchNow();
+  });
+
+  // Voice Search
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+
+    micBtn.addEventListener("click", () => {
+      micBtn.classList.add("listening");
+      micBtn.textContent = "🔴";
+      recognition.start();
+    });
+
+    recognition.onresult = (event) => {
+      const voiceText = event.results[0][0].transcript;
+      searchBox.value = voiceText;
+      micBtn.classList.remove("listening");
+      micBtn.textContent = "🎤";
+      searchNow();
+    };
+
+    recognition.onend = () => {
+      micBtn.classList.remove("listening");
+      micBtn.textContent = "🎤";
+    };
+
+  } else {
+    micBtn.disabled = true;
+    micBtn.textContent = "❌";
+  }
+
+  // Dark/Light Mode
+  let mode = localStorage.getItem("gsearch_mode") || "dark";
+
+  function applyMode() {
+    if (mode === "light") {
+      document.body.classList.add("light");
+      modeBtn.innerText = "☀️ Light Mode";
+    } else {
+      document.body.classList.remove("light");
+      modeBtn.innerText = "🌙 Dark Mode";
+    }
+  }
+
+  modeBtn.addEventListener("click", () => {
+    mode = (mode === "dark") ? "light" : "dark";
+    localStorage.setItem("gsearch_mode", mode);
+    applyMode();
+  });
+
+  applyMode();
+</script>
+
+</body>
+</html>
